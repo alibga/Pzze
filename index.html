@@ -192,7 +192,7 @@
       "name": "Can I print Deadoku puzzles for free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Use the Generate Printable PDF Case button on this page to download any free case, or a random one, as a one-page, full-color PDF. It is ink-friendly yet colorful, and it includes the floor plan, a blank deduction grid, every clue, a detective notes area, plus the book title and a QR code to the paperback. It works on both A4 and US Letter paper."
+        "text": "Yes. Use the Generate Printable PDF Case button on this page to download any free case, or a random one, as a one-page House File PDF that matches the paperback pages: the illustrated crime-scene plan with the real furniture artwork, a deduction grid, suspect cards with their portraits, the yellow Detective’s Memo, the book title and a QR code to the paperback. It works on both A4 and US Letter paper."
       }
     },
     {
@@ -955,7 +955,7 @@ body[data-vol="2"] .mapboard-bg{}
       <div class="cases-head">
         <h2 class="h2" id="cases-h">Choose a case</h2>
         <p id="casesSub"></p>
-        <p class="print-hint">Prefer pen and paper? <a href="#printcase">Print any case as a free full-color PDF</a>.</p>
+        <p class="print-hint">Prefer pen and paper? <a href="#printcase">Print any case as a free book-style PDF</a>.</p>
       </div>
       <div class="voltabs" id="voltabs" role="group" aria-label="Volume">
         <button class="vtab" type="button" data-v="1" aria-pressed="true"><b>Volume 1</b><small>Classic mysteries</small></button>
@@ -977,8 +977,8 @@ body[data-vol="2"] .mapboard-bg{}
         <div class="pdfc-copy">
           <span class="kicker">Pen &amp; paper</span>
           <h2 class="h2" id="printcase-h">Generate Printable PDF Case</h2>
-          <p>Pick any free case or roll a random one. You get a one-page, full-color case file: pastel floor plan, blank deduction grid, every clue, a detective notes area and a QR code to the paperback, ready for your printer.</p>
-          <ul class="pdfc-points"><li>Full color, still ink-friendly</li><li>A4 &amp; US Letter, one page</li><li>Book title &amp; QR code on every sheet</li></ul>
+          <p>Pick any free case or roll a random one. You get a one-page House File, laid out like the paperback: the illustrated crime-scene plan with the real furniture artwork, a deduction grid, suspect cards with their portraits, the yellow Detective’s Memo and a QR code to the book.</p>
+          <ul class="pdfc-points"><li>Illustrated plan with real sprites</li><li>Suspect cards with portraits &amp; memo</li><li>Book title &amp; QR code on every sheet</li></ul>
         </div>
         <div class="pdfc-form">
           <div class="pdfc-row">
@@ -1038,7 +1038,7 @@ body[data-vol="2"] .mapboard-bg{}
         <details><summary>How do you play Deadoku?</summary><p>Each case gives you a house floor plan, eight suspects and one victim. Read the clues, then place every suspect on the 9 by 9 grid so that each row and each column holds exactly one suspect. Furniture squares and the victim's row and column are off-limits. The killer is the only suspect standing in the room where the victim lies.</p></details>
         <details><summary>Does every Deadoku case have exactly one solution?</summary><p>Yes. Every case is built and checked by a solver so the clues lead to exactly one arrangement of suspects, and therefore exactly one killer. You never need to guess: if two squares look possible, a clue you have not used yet will rule one of them out.</p></details>
         <details><summary>How hard are the cases?</summary><p>Cases come in Easy, Medium and Hard levels, plus a Case #0 warm-up that teaches the rules. Easy cases give direct clues about rooms, rows and columns. Hard cases lean on how suspects relate to each other and need more careful cross-checking. The Notes and Hint buttons are there if you get stuck.</p></details>
-        <details><summary>Can I print Deadoku puzzles for free?</summary><p>Yes. Use the Generate Printable PDF Case button on this page to download any free case, or a random one, as a one-page, full-color PDF. It is ink-friendly yet colorful, and it includes the floor plan, a blank deduction grid, every clue, a detective notes area, plus the book title and a QR code to the paperback. It works on both A4 and US Letter paper.</p></details>
+        <details><summary>Can I print Deadoku puzzles for free?</summary><p>Yes. Use the Generate Printable PDF Case button on this page to download any free case, or a random one, as a one-page House File PDF that matches the paperback pages: the illustrated crime-scene plan with the real furniture artwork, a deduction grid, suspect cards with their portraits, the yellow Detective’s Memo, the book title and a QR code to the paperback. It works on both A4 and US Letter paper.</p></details>
         <details><summary>What is in the Deadoku books?</summary><p>The Deadoku paperbacks collect 100+ murder mystery logic puzzle cases to solve with a pencil. Volume 1 is the classic collection of murder mysteries, and Volume 2 is the Christmas Edition with festive cases for the holidays. Both are available on Amazon.</p></details>
         </div>
       </div>
@@ -2307,7 +2307,7 @@ function loadJsPdf(){
   return jspdfP;
 }
 
-/* ---- the printable case file: full-colour one-page A4 sheet with book promo + QR ---- */
+/* ---- printable case file: book-style HOUSE FILE page (canvas plan + portraits + memo + QR) ---- */
 function pdfText(s){
   return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2026/g, '...').replace(/\u00a0/g, ' ')
     .replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014]/g, '');
@@ -2316,308 +2316,469 @@ function pdfCaseFor(id){
   return id === 0 ? caseFromSnapshot(CASE0, CASE0_NAMES, 0, CASE0_FLAVOR, CASE0_MEMO) : (id > V2BASE ? makeCaseV2(id) : makeCase(id));
 }
 function pdfFileName(id){
-  return 'Deadoku-' + (id > V2BASE ? 'Xmas-Case-' : 'Case-') + caseNo(id) + '-' + diffLabel(id).replace(/[^A-Za-z0-9-]/g, '') + '.pdf';
+  return 'Deadoku-' + (id > V2BASE ? 'Xmas-House-File-' : 'House-File-') + caseNo(id) + '-' + diffLabel(id).replace(/[^A-Za-z0-9-]/g, '') + '.pdf';
 }
-function buildPrintPdf(id, JsPDF, paper){
-  try { return buildPrintPdfInner(id, JsPDF, paper); }
+async function buildPrintPdf(id, JsPDF, paper){
+  try { return await buildPrintPdfInner(id, JsPDF, paper); }
   finally { if (S) activateHouse(S); }   // building a case re-points the shared engine globals; put the live game back
 }
-function buildPrintPdfInner(id, JsPDF, paper){
+
+/* ---------- css art lookup (data URIs are inlined in the page styles) ---------- */
+function cssImageUrl(cls){
+  var want = '.' + cls, out = null;
+  for (var si = 0; si < document.styleSheets.length; si++){
+    var rules;
+    try { rules = document.styleSheets[si].cssRules; } catch (e){ continue; }
+    if (!rules) continue;
+    for (var ri = 0; ri < rules.length; ri++){
+      var r = rules[ri];
+      if (!r.selectorText || !r.style) continue;
+      var sels = r.selectorText.split(',');
+      for (var k = 0; k < sels.length; k++){
+        if (sels[k].trim() === want){
+          var bi = r.style.backgroundImage || '';
+          var m = bi.match(/url\((["']?)(data:[^)"']+)\1\)/);
+          if (m) out = m[2];
+        }
+      }
+    }
+  }
+  return out;
+}
+function loadImg(src){
+  return new Promise(function(res){
+    if (!src){ res(null); return; }
+    var im = new Image();
+    im.onload = function(){ res(im); };
+    im.onerror = function(){ res(null); };
+    im.src = src;
+  });
+}
+function canvasOf(im){
+  if (!im) return null;
+  var c = document.createElement('canvas');
+  c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  c.getContext('2d').drawImage(im, 0, 0);
+  return c;
+}
+function tilePattern(ctx, img, sizePx){
+  if (!img) return null;
+  var t = document.createElement('canvas');
+  t.width = t.height = Math.max(2, Math.round(sizePx));
+  t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+  return ctx.createPattern(t, 'repeat');
+}
+
+/* ---------- the crime-scene plan, rendered exactly like the game board ---------- */
+var FLOOR_TEX = { 'f-wood': 1, 'f-wood2': 1, 'f-tile': 0.5, 'f-check': 0.5, 'f-carpet': 1 };
+var FLOOR_COLORS = { 'f-wood': '#d9a56c', 'f-wood2': '#e6c08c', 'f-tile': '#c3ccd3', 'f-check': '#efe9d8', 'f-carpet': '#cdb48e' };
+function renderPlanCanvas(d, cellPx){
+  var N = 9, T = Math.max(2, Math.round(cellPx * 0.075)), W = N * cellPx;
+  var AXL = Math.round(cellPx * 0.55);
+  var cv = document.createElement('canvas'); cv.width = W + 2 * AXL; cv.height = W + 2 * AXL;
+  var ctx = cv.getContext('2d');
+  /* column letters + row numbers, like the game's map headers */
+  ctx.fillStyle = '#3a3f46'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 ' + Math.round(cellPx * 0.27) + 'px Arial, sans-serif';
+  for (var i = 0; i < N; i++){
+    ctx.fillText(COLS[i], AXL + (i + 0.5) * cellPx, AXL * 0.44);
+    ctx.fillText(String(i + 1), AXL * 0.44, AXL + (i + 0.5) * cellPx);
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(AXL, AXL, W, W); ctx.clip();
+  if (d.mapImg){ ctx.drawImage(d.mapImg, AXL, AXL, W, W); ctx.restore(); return cv; }
+  var r, c;
+  /* floor tiles: the game's own textures and base colours */
+  var pats = {};
+  Object.keys(FLOOR_TEX).forEach(function(fl){
+    var tile = tilePattern(ctx, d.imgs[fl], cellPx * FLOOR_TEX[fl]);
+    if (tile) pats[fl] = tile;
+  });
+  for (r = 0; r < N; r++) for (c = 0; c < N; c++){
+    var fl = d.floors[d.room[r][c]] || 'f-wood';
+    ctx.fillStyle = FLOOR_COLORS[fl] || '#d9a56c';
+    ctx.fillRect(AXL + c * cellPx, AXL + r * cellPx, cellPx, cellPx);
+    if (pats[fl]){ ctx.fillStyle = pats[fl]; ctx.fillRect(AXL + c * cellPx, AXL + r * cellPx, cellPx, cellPx); }
+  }
+  /* rugs under everything else, like the game's z-order */
+  (d.house.rugs || []).forEach(function(g){
+    var im = d.imgs['art-' + g.art], a = g.cells;
+    if (im) ctx.drawImage(im, AXL + a[0] * cellPx, AXL + a[1] * cellPx, a[2] * cellPx, a[3] * cellPx);
+  });
+  /* walls and doors, same geometry as drawMap() */
+  ctx.fillStyle = '#151515';
+  for (r = 0; r <= N; r++) for (c = 0; c < N; c++){
+    var outer = r === 0 || r === N, a = r > 0 ? d.room[r - 1][c] : -1, b = r < N ? d.room[r][c] : -1;
+    if (!outer && a === b) continue;
+    var y = r === 0 ? 0 : r === N ? W - T : r * cellPx - T / 2;
+    var x0 = Math.max(0, c * cellPx - T / 2), x1 = Math.min(W, (c + 1) * cellPx + T / 2);
+    if (!outer && doorBetween(d.house, c, r - 1, c, r)){
+      ctx.fillStyle = '#8a6a3c';
+      ctx.fillRect(AXL + c * cellPx + cellPx * 0.1, AXL + r * cellPx - T * 0.4, cellPx * 0.8, T * 0.8);
+      ctx.fillStyle = '#151515'; continue;
+    }
+    ctx.fillRect(AXL + x0, AXL + y, x1 - x0, T);
+  }
+  for (c = 0; c <= N; c++) for (r = 0; r < N; r++){
+    var outer2 = c === 0 || c === N, a2 = c > 0 ? d.room[r][c - 1] : -1, b2 = c < N ? d.room[r][c] : -1;
+    if (!outer2 && a2 === b2) continue;
+    var x = c === 0 ? 0 : c === N ? W - T : c * cellPx - T / 2;
+    var y0 = Math.max(0, r * cellPx - T / 2), y1 = Math.min(W, (r + 1) * cellPx + T / 2);
+    if (!outer2 && doorBetween(d.house, c - 1, r, c, r)){
+      ctx.fillStyle = '#8a6a3c';
+      ctx.fillRect(AXL + c * cellPx - T * 0.4, AXL + r * cellPx + cellPx * 0.1, T * 0.8, cellPx * 0.8);
+      ctx.fillStyle = '#151515'; continue;
+    }
+    ctx.fillRect(AXL + x, AXL + y0, T, y1 - y0);
+  }
+  /* furniture sprites at their exact cells (stretch when close, contain otherwise, like the game) */
+  d.house.furn.forEach(function(f){
+    var a = f.cells, x = AXL + a[0] * cellPx, y = AXL + a[1] * cellPx, w = a[2] * cellPx, h = a[3] * cellPx;
+    var im = d.imgs['art-' + f.art];
+    if (im){
+      var fa = w / h, ar = (im.naturalWidth || im.width) / (im.naturalHeight || im.height), stretch = Math.max(fa / ar, ar / fa) <= 1.4;
+      if (stretch) ctx.drawImage(im, x, y, w, h);
+      else {
+        var s = Math.min(w / im.width, h / im.height), dw = im.width * s, dh = im.height * s;
+        ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      }
+    } else {
+      ctx.fillStyle = '#dedad2'; ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+      ctx.strokeStyle = '#6b665c'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
+    }
+  });
+  /* the victim: the real sprite, spanning two cells, rotated when horizontal (same as drawMap) */
+  var v = d.victim, vx = AXL + v.c * cellPx, vy = AXL + v.r * cellPx, vim = d.imgs['art-victim'];
+  function drawContain(im, x, y, w, h){
+    if (im){
+      var s = Math.min(w / im.width, h / im.height), dw = im.width * s, dh = im.height * s;
+      ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    } else stickFigure(x + w / 2, y + h * 0.34, Math.min(w, h / 2) * 0.72);
+  }
+  function stickFigure(cx, cy, s){
+    ctx.strokeStyle = '#d62839'; ctx.lineWidth = Math.max(2, s * 0.14);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy - s * 0.55, s * 0.22, 0, 2 * Math.PI); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - s * 0.28); ctx.lineTo(cx, cy + s * 0.42);
+    ctx.moveTo(cx - s * 0.5, cy - s * 0.05); ctx.lineTo(cx, cy - s * 0.16); ctx.lineTo(cx + s * 0.5, cy - s * 0.05);
+    ctx.moveTo(cx - s * 0.38, cy + s); ctx.lineTo(cx, cy + s * 0.42); ctx.lineTo(cx + s * 0.38, cy + s);
+    ctx.stroke();
+  }
+  if (v.hor){
+    var bw = cellPx, bh = 2 * cellPx;
+    ctx.save();
+    ctx.translate(vx + cellPx * 0.5 + bw / 2, vy - cellPx * 0.5 + bh / 2);
+    ctx.rotate(-Math.PI / 2);
+    drawContain(vim, -bw / 2, -bh / 2, bw, bh);
+    ctx.restore();
+  } else drawContain(vim, vx, vy, cellPx, 2 * cellPx);
+  /* room labels, placed with the same clearance logic as the on-screen plan */
+  var PXPMM = cellPx / d.cellMm;
+  function lblFont(fsPx){ ctx.font = '800 ' + fsPx + 'px Arial, sans-serif'; }
+  d.house.rooms.forEach(function(rm, rid){
+    var up = rm.name.toUpperCase(), pts = [], minR = 9, maxR = -1, minC = 9, maxC = -1, cyr = 0;
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (d.room[r][c] === rid){
+      pts.push([r, c]); cyr += r + 0.5;
+      if (r < minR) minR = r; if (r > maxR) maxR = r; if (c < minC) minC = c; if (c > maxC) maxC = c;
+    }
+    cyr /= pts.length;
+    var isCrime = rid === d.living;
+    if (isCrime){
+      ctx.strokeStyle = '#d62839'; ctx.lineWidth = Math.max(2.5, cellPx * 0.055);
+      ctx.strokeRect(AXL + minC * cellPx, AXL + minR * cellPx, (maxC - minC + 1) * cellPx, (maxR - minR + 1) * cellPx);
+    }
+    var tries = [[6.6, 1], [6.6, 2], [6, 1], [6, 2], [5.4, 1], [5.4, 2], [4.8, 2], [4.2, 2]], best = null;
+    for (var t = 0; t < tries.length && !best; t++){
+      var fsPx = tries[t][0] * 0.3528 * PXPMM, nl = tries[t][1], parts = up.split(' ');
+      if (nl === 2 && parts.length < 2) continue;
+      var lines = nl === 1 ? [up] : [parts.slice(0, Math.ceil(parts.length / 2)).join(' '), parts.slice(Math.ceil(parts.length / 2)).join(' ')];
+      lblFont(fsPx);
+      var need = 0; lines.forEach(function(l){ need = Math.max(need, ctx.measureText(l).width); }); need += 0.12 * cellPx;
+      var nc = Math.ceil(need / cellPx), score = 1e9;
+      for (r = 0; r < N; r++) for (c = 0; c + nc <= N; c++){
+        var okRun = true; for (var j = 0; j < nc; j++) if (d.room[r][c + j] !== rid || d.blkV[r][c + j]){ okRun = false; break; }
+        if (!okRun) continue;
+        var sc = Math.abs(r + 0.5 - cyr) * 10 + c * 0.01;
+        if (sc < score){ score = sc; best = { r: r, c: c, nc: nc, lines: lines, fs: fsPx }; }
+      }
+    }
+    if (!best){
+      var p0 = pts[Math.floor(pts.length / 2)];
+      best = { r: p0[0], c: p0[1], nc: 1, lines: up.split(' ').slice(0, 2), fs: 4.2 * 0.3528 * PXPMM };
+    }
+    var cx = AXL + (best.c + best.nc / 2) * cellPx, cyy = AXL + (best.r + 0.5) * cellPx, lh = best.fs * 1.12;
+    lblFont(best.fs);
+    try { ctx.letterSpacing = Math.round(best.fs * 0.05) + 'px'; } catch (e){}
+    best.lines.forEach(function(l, n){
+      var yy = cyy + (n - (best.lines.length - 1) / 2) * lh;
+      ctx.lineWidth = best.fs * 0.3; ctx.strokeStyle = 'rgba(247,242,226,0.92)'; ctx.lineJoin = 'round';
+      ctx.strokeText(l, cx, yy);
+      ctx.fillStyle = isCrime ? '#b32433' : '#111111';
+      ctx.fillText(l, cx, yy);
+    });
+    try { ctx.letterSpacing = '0px'; } catch (e){}
+  });
+  ctx.restore();
+  return cv;
+}
+
+/* ---------- the yellow Detective's Memo, drawn tilted like the book ---------- */
+function renderMemoCanvas(text, wMm, hMm, pxMm){
+  var w = Math.round(wMm * pxMm), h = Math.round(hMm * pxMm);
+  var cv = document.createElement('canvas'); cv.width = w + 60; cv.height = h + 44;
+  var ctx = cv.getContext('2d');
+  ctx.translate((cv.width - w) / 2, (cv.height - h) / 2);
+  ctx.rotate(-2.2 * Math.PI / 180);
+  ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(10, 12, w, h);   // hard offset shadow, like .memo
+  ctx.fillStyle = '#fff3a0'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';                          // the tape strip
+  ctx.fillRect(w / 2 - w * 0.14, -h * 0.085, w * 0.28, h * 0.17);
+  ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(w / 2 - w * 0.14, -h * 0.085, w * 0.28, h * 0.17);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#5a4f12';
+  ctx.font = '800 ' + Math.round(pxMm * 2.7) + 'px Arial, sans-serif';
+  try { ctx.letterSpacing = Math.round(pxMm * 0.3) + 'px'; } catch (e){}
+  ctx.fillText('DETECTIVE\u2019S MEMO', w / 2, h * 0.17);
+  try { ctx.letterSpacing = '0px'; } catch (e){}
+  ctx.font = 'italic ' + Math.round(pxMm * 2.2) + 'px Georgia, "Times New Roman", serif';
+  ctx.fillStyle = '#2b2712';
+  var maxW = w * 0.88, lh = pxMm * 3.3, y = h * 0.36;
+  var words = ('\u201C' + String(text || '') + '\u201D').split(/\s+/), line = '';
+  function flush(){ if (line){ ctx.fillText(line, w / 2, y); y += lh; line = ''; } }
+  for (var i = 0; i < words.length; i++){
+    var t2 = line ? line + ' ' + words[i] : words[i];
+    if (ctx.measureText(t2).width > maxW && line){ flush(); t2 = words[i]; }
+    line = t2;
+    if (y > h * 0.94) break;
+  }
+  flush();
+  return cv;
+}
+
+async function buildPrintPdfInner(id, JsPDF, paper){
   var cs = pdfCaseFor(id); if (!cs) throw new Error('case failed');
   var house = HOUSES[cs.house], room = ROOM, blocked = BLOCKED, living = LIVING, names = cs.names, v = cs.victim;
   var crime = house.rooms[living].name, lbl = caseLabel(id).toUpperCase(), diff = diffLabel(id).toUpperCase();
+  var isXmas = id > V2BASE;
+  /* snapshot everything that depends on the shared engine globals BEFORE async work */
+  var clueStrs = cs.clues.map(function(c){ return { i: c.i, s: c.text(names) }; });
+  var roles = cs.roles || null;
+  var N = 9;
+  var blkV = blocked.map(function(row, r){
+    return row.map(function(b, c){ return b || (r === v.r && c === v.c) || (r === v.tr && c === v.tc); });
+  });
+  var floors = house.rooms.map(function(rm){ return rm.floor || 'f-wood'; });
+
+  /* ---------- load the embedded artwork (sprites, victim, portraits, floor tiles) ---------- */
+  var need = {};
+  if (house.img) need['__map'] = house.img;
+  else {
+    house.furn.forEach(function(f){ need['art-' + f.art] = 1; });
+    (house.rugs || []).forEach(function(g){ need['art-' + g.art] = 1; });
+    need['art-victim'] = 1;
+    floors.forEach(function(fl){ need[fl] = 1; });
+  }
+  names.forEach(function(n){ need['av-' + n] = 1; });
+  var imgs = {};
+  await Promise.all(Object.keys(need).map(function(cls){
+    var src = cls === '__map' ? need[cls] : cssImageUrl(cls);
+    return loadImg(src).then(function(im){ if (im) imgs[cls] = im; });
+  }));
+
+  /* ---------- jsPDF document ---------- */
   var doc = new JsPDF({unit: 'mm', format: paper === 'letter' ? 'letter' : 'a4', orientation: 'portrait', compress: true});
   var PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 12, CW = PW - 2 * M, MM = 0.3528;
-  var vk = {}; vk[v.r + ',' + v.c] = 1; vk[v.tr + ',' + v.tc] = 1;
-  function blk(r, c){ return blocked[r][c] || !!vk[r + ',' + c]; }
-
-  /* ---------- palette ---------- */
-  var INK = [13, 17, 23], RED = [230, 57, 70], GREEN = [47, 160, 94], CREAM = [247, 244, 238];
-  var WHITE = [255, 255, 255], GREY = [95, 100, 108], GREYL = [176, 182, 192], GREYD = [120, 125, 132];
-  var GREENL = [126, 213, 158], AMBER = [224, 138, 0], SLATE = [109, 122, 140];
-  var ROOMFILLS = [[255, 231, 232], [255, 244, 215], [221, 243, 229], [219, 235, 251], [232, 226, 249], [255, 233, 214], [229, 246, 243], [246, 238, 222], [236, 240, 247], [252, 233, 240]];
-  var FURN = [231, 226, 217];
+  var INK = [26, 26, 24], PAPER = [228, 230, 214], RED = [214, 40, 57], WALLC = [42, 47, 55];
+  var WHITE = [255, 255, 255], GREYL = [186, 182, 168];
+  var GREENL = [126, 213, 158], AMBER = [224, 138, 0], GREEN = [47, 160, 94], SLATE = [109, 122, 140];
   var SUSCOL = [[230, 57, 70], [47, 160, 94], [52, 110, 205], [224, 138, 0], [134, 79, 183], [23, 141, 163], [191, 84, 48], [199, 68, 124]];
   function fillC(a){ doc.setFillColor(a[0], a[1], a[2]); }
   function strokeC(a){ doc.setDrawColor(a[0], a[1], a[2]); }
-
-  /* text helpers: y is the visual centre of the line */
-  function font(fs, o){ doc.setFont('helvetica', o && o.b ? 'bold' : (o && o.i ? 'italic' : 'normal')); doc.setFontSize(fs); }
+  function font(fs, o){ doc.setFont(o && o.serif ? 'times' : 'helvetica', o && o.b ? 'bold' : (o && o.i ? 'italic' : 'normal')); doc.setFontSize(fs); }
   function T(s, x, y, fs, o){
     o = o || {}; font(fs, o);
     if (o.c) doc.setTextColor(o.c[0], o.c[1], o.c[2]); else doc.setTextColor(o.g == null ? INK[0] : o.g, o.g == null ? INK[1] : o.g, o.g == null ? INK[2] : o.g);
     doc.text(pdfText(s), x, y + fs * 0.1267, {align: o.a || 'left'});
   }
-  function W(s, fs, o){ font(fs, o); return doc.getTextWidth(pdfText(s)); }
+  function W_(s, fs, o){ font(fs, o); return doc.getTextWidth(pdfText(s)); }
   function wrap(s, fs, w, o){ font(fs, o); return doc.splitTextToSize(pdfText(s), w); }
   function hatch(x, y, s, gap){
-    strokeC(GREYD); doc.setLineWidth(0.16);
+    strokeC([150, 146, 138]); doc.setLineWidth(0.14);
     for (var t = gap; t < 2 * s; t += gap){
       if (t <= s) doc.line(x + t, y, x, y + t); else doc.line(x + s, y + (t - s), x + (t - s), y + s);
     }
   }
-
-  /* ---------- layout plan (picks the biggest boards that still leave room for notes) ---------- */
-  var rules = [
-    'Place all 8 suspects (numbered 1-8) on the grid: one per row and one per column, like Sudoku.',
-    'The victim\u2019s row and column (pink) are off-limits, and so is every hatched square (furniture or the victim).',
-    'Exactly one suspect stands in the crime scene, the ' + crime + '. That suspect is the killer.',
-    'Every clue below is true. Use the plan to turn clues into squares, then write each suspect\u2019s number in their square.'
-  ];
-  function briefLayout(){
-    var fl = wrap('"' + cs.flavor + '"', 8.6, CW - 8, {i: 1}), rl = rules.map(function(r){ return wrap(r, 7.8, CW - 13); });
-    var h = 2.6 + fl.length * 3.7 + 1.4; rl.forEach(function(l){ h += l.length * 3.3 + 0.7; }); h += 1.6;
-    return {fl: fl, rl: rl, h: h};
-  }
-  var brief = briefLayout(), colW = (CW - 6) / 2;
-  function clueLayout(cfs){
-    var blocksOut = [], hs = [0, 0];
-    for (var i = 0; i < 8; i++){
-      var lines = [];
-      cs.clues.filter(function(c){ return c.i === i; }).forEach(function(c){ lines.push(wrap(c.text(names), cfs, colW - 10)); });
-      var h = 5.4, n = 0; lines.forEach(function(l){ h += l.length * (cfs * MM * 1.22) + 1.1; n++; }); h += 1.6;
-      blocksOut.push({i: i, lines: lines, h: h}); hs[i < 4 ? 0 : 1] += h;
-    }
-    return {blocks: blocksOut, h: Math.max(hs[0], hs[1])};
-  }
-  var BANDH = 16.5, bandY = PH - 10 - BANDH;
-  function plan(cell, cfs){
-    var o = {cell: cell, cfs: cfs}, y = M + 19;
-    o.briefY = y; y += brief.h + 4;
-    o.boardHeadY = y; o.boardY = y + 9.2; y = o.boardY + 9 * cell + 2.2;
-    o.legendY = y; y += 8.6;
-    o.cluesY = y; o.cl = clueLayout(cfs); y += 7.4 + o.cl.h + 3;
-    o.notesY = y; o.notesH = bandY - 3.5 - y;
-    return o;
-  }
-  var cfgs = [[9.2, 8.4], [8.8, 8.4], [8.4, 8.2], [8.0, 8.0], [7.6, 7.8], [7.2, 7.6], [6.8, 7.4], [6.4, 7.0], [6.0, 6.8]], P = null, k;
-  for (k = 0; k < cfgs.length; k++){ P = plan(cfgs[k][0], cfgs[k][1]); if (P.notesH >= 30) break; }
-  var cell = P.cell;
-
-  /* ---------- header band ---------- */
-  doc.setProperties({title: 'DEADOKU - Free Printable Case File - ' + lbl, subject: 'Murder mystery logic puzzle', author: 'DEADOKU (deadoku.com)', keywords: 'deadoku, murder mystery sudoku, printable logic puzzle'});
-  fillC(INK); doc.rect(0, 0, PW, 21.5, 'F');
-  fillC(RED); doc.rect(0, 21.5, PW, 1.1, 'F');
-  /* logo mark: the site's magnifier-detective, drawn in vector */
-  strokeC(RED); doc.setLineWidth(1.15); doc.setLineCap('round');
-  doc.circle(M + 4.3, 7.6, 2.9);
-  doc.line(M + 4.3, 10.5, M + 4.3, 15.2);
-  doc.line(M + 4.3, 12.3, M + 1.7, 14.1); doc.line(M + 4.3, 12.3, M + 6.9, 14.1);
-  doc.line(M + 4.3, 15.2, M + 2.3, 18.2); doc.line(M + 4.3, 15.2, M + 6.3, 18.2);
-  doc.setLineCap('butt');
-  T('DEADOKU', M + 11.5, 8.2, 21, {b: 1, c: WHITE});
-  T('FREE PRINTABLE CASE FILE \u00b7 MURDER MYSTERY SUDOKU', M + 11.9, 14.9, 7.6, {b: 1, c: RED});
-  /* case + difficulty chips, right-aligned in the band */
-  var chipH = 7.2, chipY = 3.6, diffCol = diff.indexOf('EASY') === 0 ? GREEN : (diff.indexOf('MEDIUM') === 0 ? AMBER : (diff.indexOf('HARD') === 0 ? RED : SLATE));
-  var cw2 = W(diff, 9, {b: 1}) + 7.4, cx2 = PW - M - cw2;
-  var cw1 = W(lbl, 9.5, {b: 1}) + 7.4, cx1 = cx2 - cw1 - 3;
-  fillC(WHITE); doc.roundedRect(cx1, chipY, cw1, chipH, 1.4, 1.4, 'F');
-  T(lbl, cx1 + cw1 / 2, chipY + chipH / 2, 9.5, {b: 1, c: INK, a: 'center'});
-  fillC(diffCol); doc.roundedRect(cx2, chipY, cw2, chipH, 1.4, 1.4, 'F');
-  T(diff, cx2 + cw2 / 2, chipY + chipH / 2, 9, {b: 1, c: WHITE, a: 'center'});
-  T('deadoku.com', PW - M, 15.4, 7.5, {a: 'right', c: GREYL});
-  /* name / time row under the band */
-  T('Detective: ________________________    Date: ____________    Time: __________', M, 25.8, 8.8);
-  T('Print at \u201cActual size\u201d for best results', PW - M, 25.8, 7.4, {i: 1, g: 70, a: 'right'});
-
-  /* ---------- briefing box ---------- */
-  fillC(CREAM); strokeC(INK); doc.setLineWidth(0.35); doc.roundedRect(M, P.briefY, CW, brief.h, 1.6, 1.6, 'FD');
-  fillC(RED); doc.rect(M + 1.5, P.briefY + 1.6, 1.7, brief.h - 3.2, 'F');
-  var y = P.briefY + 2.6 + 1.4;
-  brief.fl.forEach(function(l){ T(l, M + 5.6, y, 8.6, {i: 1, c: GREY}); y += 3.7; });
-  y += 0.2;
-  brief.rl.forEach(function(lines, n){
-    fillC(RED); doc.circle(M + 6.2, y, 1.05, 'F');
-    T(String(n + 1), M + 6.2, y, 7.4, {b: 1, c: WHITE, a: 'center'});
-    lines.forEach(function(l){ T(l, M + 9.4, y, 7.8); y += 3.3; });
-    y += 0.7;
-  });
-
-  /* ---------- boards ---------- */
-  var boardW = 5 + 9 * cell, gap = Math.min(6, CW - 2 * boardW), total = 2 * boardW + gap, x0 = M + (CW - total) / 2;
-  var bx1 = x0 + 5, bx2 = x0 + boardW + gap + 5, by = P.boardY;
-  fillC(RED); doc.rect(bx1 - 4.6, P.boardHeadY - 0.4, 2.7, 2.7, 'F');
-  T('CRIME-SCENE PLAN', bx1, P.boardHeadY + 1.6, 9, {b: 1});
-  fillC(GREEN); doc.rect(bx2 - 4.6, P.boardHeadY - 0.4, 2.7, 2.7, 'F');
-  T('YOUR DEDUCTION GRID', bx2, P.boardHeadY + 1.6, 9, {b: 1});
-  function axes(bx){
-    for (var i = 0; i < 9; i++){ T(COLS[i], bx + (i + 0.5) * cell, by - 2.6, 7.2, {b: 1, a: 'center'}); T(String(i + 1), bx - 2.7, by + (i + 0.5) * cell, 7.2, {b: 1, a: 'center'}); }
-  }
-  function outRoom(id){ return id < 0 || !!house.rooms[id].out; }
-  function edge(bx, x1, y1, x2, y2, a, b, isDoor, horiz, th){
-    if (isDoor){
-      strokeC(INK); fillC(WHITE); doc.setLineWidth(0.25);
-      if (horiz) doc.rect(x1 + 0.1 * cell, y1 - 0.75, 0.8 * cell, 1.5, 'FD'); else doc.rect(x1 - 0.75, y1 + 0.1 * cell, 1.5, 0.8 * cell, 'FD');
-      return;
-    }
-    var dashed = outRoom(a) && outRoom(b);
-    strokeC(INK);
-    if (dashed){ doc.setLineWidth(0.5); doc.setLineCap('butt'); doc.setLineDashPattern([1.3, 0.9], 0); }
-    else { doc.setLineWidth(th); doc.setLineCap('square'); }
-    doc.line(x1, y1, x2, y2);
-    if (dashed) doc.setLineDashPattern([], 0);
+  function vicIcon(x, y, s){
+    var u = s * 0.62 / 24, cx = x + s / 2, cy = y + s / 2;
+    function P(px, py){ return [cx + (px - 12) * u, cy + (py - 9.7) * u]; }
+    strokeC(RED); doc.setLineWidth(0.5); doc.setLineCap('round');
+    doc.circle(cx, cy + (5 - 9.7) * u, 2.6 * u, 'S');
+    var b1 = P(12, 8), b2 = P(12, 16);
+    doc.line(b1[0], b1[1], b2[0], b2[1]);
+    var a1 = P(6, 11), a2 = P(12, 9), a3 = P(18, 11);
+    doc.line(a1[0], a1[1], a2[0], a2[1]); doc.line(a2[0], a2[1], a3[0], a3[1]);
+    var l1 = P(8.5, 22), l2 = P(12, 16), l3 = P(15.5, 22);
+    doc.line(l1[0], l1[1], l2[0], l2[1]); doc.line(l2[0], l2[1], l3[0], l3[1]);
     doc.setLineCap('butt');
   }
-  function walls(bx, th){
-    var r, c;
-    for (r = 0; r <= 9; r++) for (c = 0; c < 9; c++){
-      var outer = r === 0 || r === 9, a = r > 0 ? room[r - 1][c] : -1, b = r < 9 ? room[r][c] : -1;
-      if (!outer && a === b) continue;
-      edge(bx, bx + c * cell, by + r * cell, bx + (c + 1) * cell, by + r * cell, a, b, !outer && doorBetween(house, c, r - 1, c, r), true, th);
-    }
-    for (c = 0; c <= 9; c++) for (r = 0; r < 9; r++){
-      var outer2 = c === 0 || c === 9, a2 = c > 0 ? room[r][c - 1] : -1, b2 = c < 9 ? room[r][c] : -1;
-      if (!outer2 && a2 === b2) continue;
-      edge(bx, bx + c * cell, by + r * cell, bx + c * cell, by + (r + 1) * cell, a2, b2, !outer2 && doorBetween(house, c - 1, r, c, r), false, th);
-    }
+
+  doc.setProperties({title: 'DEADOKU House File ' + lbl, subject: 'Murder mystery logic puzzle', author: 'DEADOKU (deadoku.com)', keywords: 'deadoku, murder mystery sudoku, printable logic puzzle'});
+
+  /* ---------- dossier page background + frame ---------- */
+  fillC(PAPER); doc.rect(0, 0, PW, PH, 'F');
+  strokeC(WALLC); doc.setLineWidth(0.6); doc.rect(5.5, 5.5, PW - 11, PH - 11);
+  doc.setLineWidth(0.2); doc.rect(7, 7, PW - 14, PH - 14);
+
+  /* ---------- header: HOUSE FILE N\u00b0X + italic subtitle ---------- */
+  var diffCol = diff.indexOf('EASY') === 0 ? GREEN : (diff.indexOf('MEDIUM') === 0 ? AMBER : (diff.indexOf('HARD') === 0 ? RED : SLATE));
+  T('HOUSE FILE N\u00b0' + (isXmas ? 'X' : '') + caseNo(id), M + 1, 15.2, 25, {b: 1, serif: 1});
+  var chipTxt = 'DIFFICULTY: ' + diff;
+  var chw = W_(chipTxt, 7.6, {b: 1}) + 6, chx = PW - M - chw;
+  fillC(diffCol); doc.roundedRect(chx, 10.4, chw, 6.4, 1.2, 1.2, 'F');
+  T(chipTxt, chx + chw / 2, 13.6, 7.6, {b: 1, c: WHITE, a: 'center'});
+  T('DEADOKU \u00b7 deadoku.com', PW - M, 19.6, 7.2, {a: 'right', g: 110});
+  var subLines = wrap('\u201C' + cs.flavor + '\u201D', 9.6, CW - 6, {serif: 1, i: 1}).slice(0, 2);
+  var sy = 21.6;
+  subLines.forEach(function(l){ T(l, M + 1, sy, 9.6, {serif: 1, i: 1, g: 70}); sy += 4.2; });
+  var headEnd = Math.max(sy + 0.5, 25.5);
+  strokeC(WALLC); doc.setLineWidth(0.8); doc.line(M, headEnd, PW - M, headEnd);
+  doc.setLineWidth(0.25); doc.line(M, headEnd + 1.1, PW - M, headEnd + 1.1);
+
+  /* ---------- upper row: plan (left) + grid & memo (right) ---------- */
+  var upperY = headEnd + 4.5;
+  var rowsBottom = PH - 46;
+  var budget = rowsBottom - upperY;
+  var memoH = budget >= 215 ? 26 : 22;
+  var gCell = Math.max(6.5, Math.min(9.2, (budget - 6.5 - 4.5 - memoH - 2 - 7.5 - 86) / 9));
+  var planS = Math.min(84, CW - 11 - 9 * gCell, budget - 14);
+  var planMm = planS / (9 + 1.1);   // canvas margins are 0.55 cell each side
+  var cellPx = Math.max(80, Math.round(planMm * 12.7));   // ~320 dpi on paper
+  var d = {
+    house: house, room: room, living: living, victim: v, blkV: blkV,
+    floors: floors, imgs: imgs, mapImg: imgs.__map || null,
+    cellMm: planMm
+  };
+  var planCv = renderPlanCanvas(d, cellPx);
+  var planX = M, planY = upperY + 2;
+  doc.addImage(planCv.toDataURL('image/png'), 'PNG', planX, planY, planS, planS);
+  fillC(RED); doc.rect(planX, planY + planS + 1.8, 2.4, 2.4, 'F');
+  T('CRIME SCENE: THE ' + crime.toUpperCase(), planX + 3.8, planY + planS + 3, 8.6, {b: 1});
+
+  /* deduction grid (right column) */
+  var colX = M + planS + 7, colW = PW - M - colX;
+  T('YOUR DEDUCTION GRID', colX, upperY + 2.6, 9, {b: 1});
+  var gx = colX + 3, gy = upperY + 10.5, cell = gCell;
+  for (var rr = 0; rr < N; rr++) for (var cc = 0; cc < N; cc++){
+    var x = gx + cc * cell, yy = gy + rr * cell;
+    var isV = (rr === v.r && cc === v.c) || (rr === v.tr && cc === v.tc);
+    if (blocked[rr][cc]){ fillC([222, 218, 210]); doc.rect(x, yy, cell, cell, 'F'); hatch(x, yy, cell, 1.5); }
+    else if (rr === v.r || cc === v.c){ fillC([250, 224, 228]); doc.rect(x, yy, cell, cell, 'F'); }
+    else { fillC(WHITE); doc.rect(x, yy, cell, cell, 'F'); }
+    if (isV){ fillC([242, 207, 211]); strokeC(WALLC); doc.setLineWidth(0.25); doc.rect(x, yy, cell, cell, 'FD'); vicIcon(x, yy, cell); }
   }
-  function fitLabel(txt, w, h, maxFs, minFs){
-    for (var fs = maxFs; fs >= minFs - 1e-6; fs -= 0.4){
-      var ls = wrap(txt, fs, w - 1.2), wd = 0; ls.forEach(function(l){ wd = Math.max(wd, W(l, fs)); });
-      if (wd <= w - 1 && ls.length * fs * MM * 1.15 <= h - 0.8) return {ls: ls, fs: fs};
-    }
-    return null;
+  strokeC([196, 196, 196]); doc.setLineWidth(0.16);
+  for (var i2 = 1; i2 < N; i2++){
+    doc.line(gx + i2 * cell, gy, gx + i2 * cell, gy + 9 * cell);
+    doc.line(gx, gy + i2 * cell, gx + 9 * cell, gy + i2 * cell);
   }
-  function roomLabels(bx){
-    house.rooms.forEach(function(rm, rid){
-      var up = rm.name.toUpperCase(), pts = [], r, c, cy = 0, minR = 9, maxR = -1, minC = 9, maxC = -1;
-      for (r = 0; r < 9; r++) for (c = 0; c < 9; c++) if (room[r][c] === rid){ pts.push([r, c]); cy += r + 0.5; if (r < minR) minR = r; if (r > maxR) maxR = r; if (c < minC) minC = c; if (c > maxC) maxC = c; }
-      cy /= pts.length;
-      var isCrime = rid === living;
-      if (isCrime){ strokeC(RED); doc.setLineWidth(0.75); doc.rect(bx + minC * cell, by + minR * cell, (maxC - minC + 1) * cell, (maxR - minR + 1) * cell); }
-      var tries = [[6.6, 1], [6.6, 2], [6, 1], [6, 2], [5.4, 1], [5.4, 2], [4.8, 2], [4.2, 2]], best = null;
-      for (var t = 0; t < tries.length && !best; t++){
-        var fs = tries[t][0], nl = tries[t][1], parts = up.split(' ');
-        if (nl === 2 && parts.length < 2) continue;
-        var lines = nl === 1 ? [up] : [parts.slice(0, Math.ceil(parts.length / 2)).join(' '), parts.slice(Math.ceil(parts.length / 2)).join(' ')];
-        var need = 0; lines.forEach(function(l){ need = Math.max(need, W(l, fs, {b: 1})); }); need += 1.4;
-        var nc = Math.ceil(need / cell), score = 1e9;
-        for (r = 0; r < 9; r++) for (c = 0; c + nc <= 9; c++){
-          var okRun = true; for (var j = 0; j < nc; j++) if (room[r][c + j] !== rid || blk(r, c + j)){ okRun = false; break; }
-          if (!okRun) continue;
-          var sc = Math.abs(r + 0.5 - cy) * 10 + c * 0.01;
-          if (sc < score){ score = sc; best = {r: r, c: c, nc: nc, lines: lines, fs: fs}; }
-        }
+  strokeC(WALLC); doc.setLineWidth(0.9); doc.rect(gx, gy, 9 * cell, 9 * cell);
+  for (i2 = 0; i2 < N; i2++){
+    T(COLS[i2], gx + (i2 + 0.5) * cell, gy - 2.5, 7.4, {b: 1, a: 'center'});
+    T(String(i2 + 1), gx - 2.6, gy + (i2 + 0.5) * cell, 7.4, {b: 1, a: 'center'});
+  }
+  /* yellow memo below the grid */
+  var memoW = colW, memoY = gy + 9 * cell + 4.5;
+  var memoCv = renderMemoCanvas(cs.memo, memoW - 6, memoH, 10);
+  doc.addImage(memoCv.toDataURL('image/png'), 'PNG', colX, memoY - 2, memoW, memoH + 2);
+
+  /* ---------- suspect cards: 2 columns x 4 rows, real portraits ---------- */
+  var cardW = (CW - 6) / 2, cardXs = [M, M + cardW + 6];
+  var memoBottom = memoY - 2 + memoH + 2;
+  var cardsTop = Math.max(planY + planS, memoBottom) + 7.5;
+  var rowH = Math.max(18, (rowsBottom - cardsTop - 3 * 2) / 4);
+  for (var ci = 0; ci < 8; ci++){
+    var colI = ci < 4 ? 0 : 1, rowI = ci % 4;
+    var cx0 = cardXs[colI], cy0 = cardsTop + rowI * (rowH + 2);
+    var sc = SUSCOL[ci];
+    fillC(WHITE); strokeC(WALLC); doc.setLineWidth(0.45); doc.roundedRect(cx0, cy0, cardW, rowH, 1.8, 1.8, 'FD');
+    /* portrait */
+    var ps = rowH - 6, px = cx0 + 3.2, py = cy0 + 3;
+    var pim = imgs['av-' + names[ci]], pc = canvasOf(pim);
+    if (pc){
+      var sc2 = Math.min(ps / pc.width, ps / pc.height), dw = pc.width * sc2, dh = pc.height * sc2;
+      doc.addImage(pc.toDataURL('image/png'), 'PNG', px + (ps - dw) / 2, py + (ps - dh) / 2, dw, dh);
+    } else {
+      fillC(sc); doc.circle(px + ps / 2, py + ps / 2, ps / 2, 'F');
+      T(names[ci].charAt(0).toUpperCase(), px + ps / 2, py + ps / 2, 13, {b: 1, c: WHITE, a: 'center'});
+    }
+    fillC(sc); doc.circle(px + ps - 0.4, py + ps - 0.4, 2.5, 'F');
+    doc.setLineWidth(0.5); strokeC(WHITE); doc.circle(px + ps - 0.4, py + ps - 0.4, 2.5, 'S');
+    T(String(ci + 1), px + ps - 0.4, py + ps - 0.36, 8, {b: 1, c: WHITE, a: 'center'});
+    /* name + role */
+    var tx = px + ps + 5, tw = cardW - (tx - cx0) - 3.5;
+    T(names[ci].toUpperCase(), tx, cy0 + 4.4, 10, {b: 1});
+    if (roles && roles[ci]) T('(' + roles[ci] + ')', tx + W_(names[ci].toUpperCase(), 10, {b: 1}) + 1.8, cy0 + 4.4, 7.6, {i: 1, g: 110});
+    /* clues with colored bullets, auto-shrunk to fit */
+    var availH = rowH - 8.2, y0 = cy0 + 9.4, best2 = null;
+    var sizes = [7.3, 6.9, 6.5, 6.1];
+    for (var f2 = 0; f2 < sizes.length; f2++){
+      var cfs = sizes[f2], tot = 0, blocks = [];
+      clueStrs.filter(function(q){ return q.i === ci; }).forEach(function(q){
+        var ls = wrap(q.s, cfs, tw - 3.5); tot += ls.length * (cfs * MM * 1.22) + 0.9; blocks.push(ls);
+      });
+      if (tot <= availH || f2 === sizes.length - 1){ best2 = {fs: cfs, blocks: blocks}; break; }
+    }
+    var yy2 = y0, lh2 = best2.fs * MM * 1.22;
+    best2.blocks.forEach(function(ls){
+      fillC(sc); doc.circle(tx + 1.5, yy2 - 0.3, 0.55, 'F');
+      var show = ls;
+      if (yy2 + (ls.length - 1) * lh2 > cy0 + rowH - 3 && ls.length > 1){
+        var keep = Math.max(1, Math.floor((cy0 + rowH - 3 - yy2) / lh2 + 0.01));
+        show = ls.slice(0, keep); show[show.length - 1] += ' \u2026';
       }
-      if (!best){ var p0 = pts[Math.floor(pts.length / 2)]; best = {r: p0[0], c: p0[1], nc: 1, lines: up.split(' ').slice(0, 2), fs: 4.2}; }
-      var cx = bx + (best.c + best.nc / 2) * cell, cyy = by + (best.r + 0.5) * cell, lh = best.fs * MM * 1.1;
-      best.lines.forEach(function(l, n){ T(l, cx, cyy + (n - (best.lines.length - 1) / 2) * lh, best.fs, {b: 1, a: 'center', c: isCrime ? RED : INK}); });
+      show.forEach(function(l){ T(l, tx + 3.5, yy2, best2.fs); yy2 += lh2; });
+      yy2 += 0.9;
     });
   }
-  function victimFigure(bx){
-    var hx = bx + (v.c + 0.5) * cell, hy = by + (v.r + 0.5) * cell, tx = bx + (v.tc + 0.5) * cell, ty = by + (v.tr + 0.5) * cell;
-    var dx = tx - hx, dy = ty - hy, nx = -dy, ny = dx, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = nx / L, py = ny / L;
-    var sx = hx - ux * 0.3 * cell, sy = hy - uy * 0.3 * cell, ex = tx + ux * 0.3 * cell, ey = ty + uy * 0.3 * cell;
-    strokeC(RED); fillC(WHITE); doc.setLineWidth(0.55); doc.setLineCap('round');
-    doc.circle(sx + ux * 1.4, sy + uy * 1.4, 1.35, 'FD');
-    var bx0 = sx + ux * 2.9, by0 = sy + uy * 2.9;
-    doc.line(bx0, by0, ex - ux * 1.2, ey - uy * 1.2);
-    var ax = sx + ux * 4.6, ay = sy + uy * 4.6; doc.line(ax - px * 2.2, ay - py * 2.2, ax + px * 2.2, ay + py * 2.2);
-    var lx = ex - ux * 1.2, ly = ey - uy * 1.2; doc.line(lx, ly, ex + px * 1.1, ey + py * 1.1); doc.line(lx, ly, ex - px * 1.1, ey - py * 1.1);
-    doc.setLineCap('butt');
-  }
-  function drawMap(bx){
-    var r, c, i;
-    fillC(WHITE); doc.rect(bx, by, 9 * cell, 9 * cell, 'F');
-    /* pastel room fills */
-    house.rooms.forEach(function(rm, rid){
-      var rr, cc; fillC(ROOMFILLS[rid % ROOMFILLS.length]);
-      for (rr = 0; rr < 9; rr++) for (cc = 0; cc < 9; cc++) if (room[rr][cc] === rid) doc.rect(bx + cc * cell, by + rr * cell, cell, cell, 'F');
-    });
-    strokeC([205, 205, 205]); doc.setLineWidth(0.1);
-    for (i = 1; i < 9; i++){ doc.line(bx + i * cell, by, bx + i * cell, by + 9 * cell); doc.line(bx, by + i * cell, bx + 9 * cell, by + i * cell); }
-    house.furn.forEach(function(f){
-      var a = f.cells, fx = bx + a[0] * cell, fy = by + a[1] * cell, fw = a[2] * cell, fh = a[3] * cell;
-      fillC(FURN); strokeC(INK); doc.setLineWidth(0.3); doc.rect(fx + 0.4, fy + 0.4, fw - 0.8, fh - 0.8, 'FD');
-      if (f.name && f.name !== 'item'){
-        var fit = fitLabel(f.name, fw, fh, 5.4, 3.8);
-        if (fit){ var lh = fit.fs * MM * 1.12; fit.ls.forEach(function(l, n){ T(l, fx + fw / 2, fy + fh / 2 + (n - (fit.ls.length - 1) / 2) * lh, fit.fs, {a: 'center', c: GREY}); }); }
-      }
-    });
-    victimFigure(bx);
-    roomLabels(bx);
-    walls(bx, 0.9);
-    axes(bx);
-  }
-  function drawGrid(bx){
-    var r, c, i;
-    fillC(WHITE); doc.rect(bx, by, 9 * cell, 9 * cell, 'F');
-    for (r = 0; r < 9; r++) for (c = 0; c < 9; c++){
-      var x = bx + c * cell, yy = by + r * cell;
-      if (blk(r, c)){ fillC([241, 238, 232]); doc.rect(x, yy, cell, cell, 'F'); hatch(x, yy, cell, 1.5); }
-      else if (r === v.r || c === v.c){ fillC([252, 224, 228]); doc.rect(x, yy, cell, cell, 'F'); }
-    }
-    fillC(RED); strokeC(INK); doc.setLineWidth(0.2); doc.rect(bx + v.c * cell, by + v.r * cell, cell, cell, 'FD');
-    T('V', bx + (v.c + 0.5) * cell, by + (v.r + 0.5) * cell, 10, {b: 1, a: 'center', c: WHITE});
-    strokeC([200, 200, 200]); doc.setLineWidth(0.18);
-    for (i = 1; i < 9; i++){ doc.line(bx + i * cell, by, bx + i * cell, by + 9 * cell); doc.line(bx, by + i * cell, bx + 9 * cell, by + i * cell); }
-    walls(bx, 0.85);
-    axes(bx);
-  }
-  drawMap(bx1); drawGrid(bx2);
-  var lg1 = wrap('Pastel areas = rooms. Grey boxes = furniture. A small box in a wall = a doorway. The red figure is the victim.', 6.9, 9 * cell);
-  var lg2 = wrap('Hatched = blocked. Pink row and column = the victim\u2019s (V), so nobody else can stand there.', 6.9, 9 * cell);
-  lg1.forEach(function(l, n){ T(l, bx1, P.legendY + 1 + n * 3, 6.9, {g: 90}); });
-  lg2.forEach(function(l, n){ T(l, bx2, P.legendY + 1 + n * 3, 6.9, {g: 90}); });
 
-  /* ---------- suspects and clues ---------- */
-  T('SUSPECTS & CLUES', M, P.cluesY + 1.6, 9.5, {b: 1});
-  strokeC(RED); doc.setLineWidth(0.8); doc.line(M, P.cluesY + 4.2, PW - M, P.cluesY + 4.2);
-  var cy0 = [P.cluesY + 7.4, P.cluesY + 7.4];
-  P.cl.blocks.forEach(function(b){
-    var col = b.i < 4 ? 0 : 1, x = M + col * (colW + 6), yy = cy0[col], sc = SUSCOL[b.i];
-    fillC(sc); doc.circle(x + 2.5, yy + 2.3, 2.2, 'F');
-    T(String(b.i + 1), x + 2.5, yy + 2.3, 8.2, {b: 1, c: WHITE, a: 'center'});
-    T(names[b.i], x + 6.8, yy + 2.3, 9.6, {b: 1});
-    if (cs.roles && cs.roles[b.i]) T('(' + cs.roles[b.i] + ')', x + 6.8 + W(names[b.i], 9.6, {b: 1}) + 1.6, yy + 2.3, 7.6, {i: 1, g: 70});
-    var ty = yy + 6.4;
-    b.lines.forEach(function(ls){
-      fillC(sc); doc.circle(x + 7.6, ty - 0.2 + 0.2, 0.5, 'F');
-      ls.forEach(function(l){ T(l, x + 9.6, ty, P.cfs); ty += P.cfs * MM * 1.22; });
-      ty += 1.1;
-    });
-    cy0[col] += b.h;
-  });
+  /* ---------- rule reminder + answer box ---------- */
+  var ry = rowsBottom + 5.5;
+  T('Nobody shares a row or a column, victim included. Grey squares are already taken (furniture or victim).', PW / 2, ry, 7.6, {i: 1, a: 'center', g: 90});
+  var ay = ry + 6.4;
+  T('THE KILLER IS:', M + 1, ay, 11, {b: 1, serif: 1});
+  strokeC(RED); doc.setLineWidth(0.45);
+  doc.line(M + 1 + W_('THE KILLER IS:', 11, {b: 1, serif: 1}) + 2.5, ay + 1.7, M + 104, ay + 1.7);
+  var sqX = PW - M - 24.5;
+  T('SQUARE:', sqX - 3.5, ay, 10, {b: 1, a: 'right', serif: 1});
+  for (var bi = 0; bi < 2; bi++){
+    var bx0 = sqX + bi * 8.2;
+    fillC(WHITE); strokeC(WALLC); doc.setLineWidth(0.5); doc.rect(bx0, ay - 3.4, 7, 7, 'FD');
+  }
+  T('write the column letter and row number', sqX - 3.5, ay + 4.6, 6.6, {i: 1, a: 'right', g: 110});
 
-  /* ---------- detective notes ---------- */
-  var ny = P.notesY, nh = Math.max(16, Math.min(P.notesH, bandY - 3.5 - ny));
-  fillC(CREAM); strokeC(INK); doc.setLineWidth(0.5); doc.roundedRect(M, ny, CW, nh, 1.8, 1.8, 'FD');
-  T('DETECTIVE NOTES', M + 3, ny + 4.2, 9.5, {b: 1});
-  T('Jot down who is where, crossed-out squares, hunches...', M + 3 + W('DETECTIVE NOTES', 9.5, {b: 1}) + 3, ny + 4.2, 7.4, {i: 1, g: 90});
-  strokeC([175, 175, 175]); doc.setLineWidth(0.15);
-  var verdictY = ny + nh - 5.2;
-  for (var ly = ny + 12; ly < verdictY - 4; ly += 6.2) doc.line(M + 3, ly, PW - M - 3, ly);
-  strokeC(INK); doc.setLineWidth(0.25); doc.line(M + 2, verdictY - 3.6, PW - M - 2, verdictY - 3.6);
-  T('The killer is:', M + 3, verdictY, 9.5, {b: 1});
-  strokeC(RED); doc.setLineWidth(0.4); doc.line(M + 3 + W('The killer is:', 9.5, {b: 1}) + 2, verdictY + 1.5, M + 98, verdictY + 1.5);
-  T('Check it online: deadoku.com/?' + (id > V2BASE ? 'vol=2&case=' + caseNo(id) : 'case=' + id), PW - M - 3, verdictY, 8, {a: 'right', g: 60});
-
-  /* ---------- book promo band: title + QR code ---------- */
+  /* ---------- footer banner: book title + Amazon QR ---------- */
+  var BANDH = 14, bandY = PH - 12.2 - BANDH;
   var SITE_URL = 'https://deadoku.com/';
-  var isXmas = id > V2BASE;
   var bookUrl = isXmas ? (AMAZON_URL_V2 || SITE_URL) : (AMAZON_URL || SITE_URL);
   var bookTitle = isXmas ? 'DEADOKU \u2014 VOLUME 2 \u00b7 CHRISTMAS EDITION' : 'DEADOKU \u2014 VOLUME 1 \u00b7 100+ MURDER MYSTERY LOGIC PUZZLES';
-  var bookSub = isXmas ? 'The festive paperback collection: one fresh whodunit per puzzle, solved with a pencil.'
-                       : 'The full paperback collection: one fresh whodunit per puzzle, solved with a pencil.';
-  var bookCta = 'SCAN THE QR CODE TO ORDER THE PAPERBACK \u00b7 PLAY FREE AT DEADOKU.COM';
   fillC(INK); doc.roundedRect(M, bandY, CW, BANDH, 2, 2, 'F');
-  fillC(RED); doc.rect(M + 2, bandY + 2.4, 1.6, BANDH - 4.8, 'F');
-  T(bookTitle, M + 6, bandY + 4.6, 10.5, {b: 1, c: WHITE});
-  T(bookSub, M + 6, bandY + 8.9, 7.6, {c: GREYL});
-  T(bookCta, M + 6, bandY + 12.9, 7.6, {b: 1, c: GREENL});
-  /* QR plate on the right of the band */
-  var qrS = BANDH - 1, qrX = PW - M - qrS - 0.5, qrY = bandY + 0.5, qok = false;
+  fillC(RED); doc.rect(M + 2, bandY + 2.2, 1.5, BANDH - 4.4, 'F');
+  T(bookTitle, M + 6, bandY + 4.3, 9.5, {b: 1, c: WHITE});
+  T('SCAN THE QR CODE TO ORDER THE PAPERBACK \u00b7 PLAY FREE AT DEADOKU.COM', M + 6, bandY + 9.3, 7.2, {b: 1, c: GREENL});
+  var qrS = BANDH - 1.4, qrX = PW - M - qrS - 0.7, qrY = bandY + 0.7, qok = false;
   try {
     var qq = qrcode(0, 'M'); qq.addData(bookUrl); qq.make();
-    var n = qq.getModuleCount(), quiet = 4, units = n + quiet * 2, s = qrS / units;
-    fillC(WHITE); doc.roundedRect(qrX, qrY, qrS, qrS, 1.2, 1.2, 'F');
+    var n = qq.getModuleCount(), quiet = 4, units = n + quiet * 2, s3 = qrS / units;
+    fillC(WHITE); doc.roundedRect(qrX, qrY, qrS, qrS, 1, 1, 'F');
     fillC(INK);
-    for (var qr2r = 0; qr2r < n; qr2r++) for (var qr2c = 0; qr2c < n; qr2c++) if (qq.isDark(qr2r, qr2c)) doc.rect(qrX + (quiet + qr2c) * s, qrY + (quiet + qr2r) * s, s + 0.02, s + 0.02, 'F');
+    for (var qr2r = 0; qr2r < n; qr2r++) for (var qr2c = 0; qr2c < n; qr2c++) if (qq.isDark(qr2r, qr2c)) doc.rect(qrX + (quiet + qr2c) * s3, qrY + (quiet + qr2r) * s3, s3 + 0.02, s3 + 0.02, 'F');
     qok = true;
   } catch (e){ qok = false; }
   if (!qok){
-    fillC(WHITE); doc.roundedRect(qrX, qrY, qrS, qrS, 1.2, 1.2, 'F');
-    T('deadoku.com', qrX + qrS / 2, qrY + qrS / 2, 7.5, {b: 1, a: 'center'});
+    fillC(WHITE); doc.roundedRect(qrX, qrY, qrS, qrS, 1, 1, 'F');
+    T('deadoku.com', qrX + qrS / 2, qrY + qrS / 2, 7, {b: 1, a: 'center'});
   }
   return doc;
 }
@@ -2634,10 +2795,12 @@ function generatePdf(id){
   return loadJsPdf()
     .then(function(Ctor){ return new Promise(function(res){ setTimeout(function(){ res(Ctor); }, 40); }); })
     .then(function(Ctor){
-      var doc = buildPrintPdf(id, Ctor, paper), name = pdfFileName(id);
-      doc.save(name);
+      return buildPrintPdf(id, Ctor, paper).then(function(doc2){
+        var name = pdfFileName(id);
+        doc2.save(name);
       pdfStatus('\u2713 Downloaded ' + name + '. Print at 100% / "Actual size".');
       toast('PDF ready: ' + caseLabel(id));
+      });
     })
     .catch(function(err){ if (window.console) console.error(err); pdfStatus('Sorry, the PDF could not be created. Check your connection and try again.', true); toast('PDF failed \u2014 please try again'); })
     .then(function(){ pdfBusy = false; btns.forEach(function(b){ if (b) b.disabled = false; }); });
