@@ -2637,6 +2637,13 @@ function renderPlanCanvas(d, cellPx){
     ctx.fillRect(AXL + c * cellPx, AXL + r * cellPx, cellPx, cellPx);
     if (pats[fl]){ ctx.fillStyle = pats[fl]; ctx.fillRect(AXL + c * cellPx, AXL + r * cellPx, cellPx, cellPx); }
   }
+  /* the 9x9 floor squares (light + dark hairlines) so every square of the plan is visible */
+  ctx.lineCap = 'butt';
+  [['rgba(255,255,255,0.55)', Math.max(1.4, cellPx * 0.05)], ['rgba(45,28,12,0.5)', Math.max(0.9, cellPx * 0.025)]].forEach(function(st){
+    ctx.strokeStyle = st[0]; ctx.lineWidth = st[1]; ctx.beginPath();
+    for (var gi = 1; gi < N; gi++){ ctx.moveTo(AXL + gi * cellPx, AXL); ctx.lineTo(AXL + gi * cellPx, AXL + W); ctx.moveTo(AXL, AXL + gi * cellPx); ctx.lineTo(AXL + W, AXL + gi * cellPx); }
+    ctx.stroke();
+  });
   /* rugs under everything else, like the game's z-order */
   (d.house.rugs || []).forEach(function(g){
     var im = d.imgs['art-' + g.art], a = g.cells;
@@ -2996,18 +3003,18 @@ async function buildPrintPdfInner(id, JsPDF, paper){
   T('write the column letter and row number', sqX - 3.5, ay + 4.6, 6.6, {i: 1, a: 'right', g: 110});
 
   /* ---------- footer banner: book title + Amazon QR ---------- */
-  var BANDH = 14, bandY = PH - 12.2 - BANDH;
+  var BANDH = 19, bandY = PH - 8 - BANDH;
   var SITE_URL = 'https://deadoku.com/';
   var bookUrl = isXmas ? (AMAZON_URL_V2 || SITE_URL) : (AMAZON_URL || SITE_URL);
   var bookTitle = isXmas ? 'DEADOKU \u2014 VOLUME 2 \u00b7 CHRISTMAS EDITION' : 'DEADOKU \u2014 VOLUME 1 \u00b7 100+ MURDER MYSTERY LOGIC PUZZLES';
   fillC(INK); doc.roundedRect(M, bandY, CW, BANDH, 2, 2, 'F');
-  fillC(RED); doc.rect(M + 2, bandY + 2.2, 1.5, BANDH - 4.4, 'F');
-  T(bookTitle, M + 6, bandY + 4.3, 9.5, {b: 1, c: WHITE});
-  T('SCAN THE QR CODE TO ORDER THE PAPERBACK \u00b7 PLAY FREE AT DEADOKU.COM', M + 6, bandY + 9.3, 7.2, {b: 1, c: GREENL});
-  var qrS = BANDH - 1.4, qrX = PW - M - qrS - 0.7, qrY = bandY + 0.7, qok = false;
+  fillC(RED); doc.rect(M + 2, bandY + 2.6, 1.5, BANDH - 5.2, 'F');
+  T(bookTitle, M + 6, bandY + 7.2, 9.5, {b: 1, c: WHITE});
+  T('SCAN THE QR CODE TO ORDER THE PAPERBACK \u00b7 PLAY FREE AT DEADOKU.COM', M + 6, bandY + 12.3, 7.2, {b: 1, c: GREENL});
+  var qrS = BANDH - 1.6, qrX = PW - M - qrS - 0.8, qrY = bandY + 0.8, qok = false;
   try {
     var qq = qrcode(0, 'M'); qq.addData(bookUrl); qq.make();
-    var n = qq.getModuleCount(), quiet = 4, units = n + quiet * 2, s3 = qrS / units;
+    var n = qq.getModuleCount(), quiet = 2, units = n + quiet * 2, s3 = qrS / units;
     fillC(WHITE); doc.roundedRect(qrX, qrY, qrS, qrS, 1, 1, 'F');
     fillC(INK);
     for (var qr2r = 0; qr2r < n; qr2r++) for (var qr2c = 0; qr2c < n; qr2c++) if (qq.isDark(qr2r, qr2c)) doc.rect(qrX + (quiet + qr2c) * s3, qrY + (quiet + qr2r) * s3, s3 + 0.02, s3 + 0.02, 'F');
